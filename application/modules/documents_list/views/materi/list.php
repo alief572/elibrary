@@ -123,6 +123,9 @@
                                             <tr>
                                                 <th>#</th>
                                                 <th>Name</th>
+                                                <?php if (!empty($allow_download)) : ?>
+                                                    <th class="text-center" width="120">Action</th>
+                                                <?php endif; ?>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -134,6 +137,15 @@
                                                     <td class="font-weight-bold p-1 h4 text-dark">
                                                         <span><?= html_escape($list->name); ?></span>
                                                     </td>
+                                                    <?php if (!empty($allow_download)) : ?>
+                                                        <td class="text-center align-middle p-1" width="120">
+                                                            <?php if (!empty($list->document)) : ?>
+                                                                <a href="<?= base_url('documents_list/download_materi/' . $list->id); ?>" class="btn btn-sm btn-success" onclick="event.stopPropagation();" title="Download Dokumen">
+                                                                    <i class="fa fa-download mr-1"></i>Download
+                                                                </a>
+                                                            <?php endif; ?>
+                                                        </td>
+                                                    <?php endif; ?>
                                                 </tr>
                                             <?php endforeach; ?>
                                         </tbody>

@@ -8,12 +8,19 @@ class Materi extends Admin_Controller
  * @copyright Copyright (c) 2023, Hikmat A.R
  */
 
+	protected $menu_perm;
+	protected $allow_download;
+
 	public function __construct()
 	{
 		parent::__construct();
 		// $this->load->model('manage_documents/manage_documents_model', 'DOCS');
 		$this->load->library('upload');
 		$this->template->page_icon('fa fa-file-alt');
+		$this->menu_perm      = get_menu_permission('materi');
+		$this->allow_download = !empty($this->menu_perm['download']) && (int) $this->menu_perm['download'] === 1;
+		$this->template->set('menu_perm', $this->menu_perm);
+		$this->template->set('allow_download', $this->allow_download);
 		$this->sts = [
 			'' => '<span class="label label-light-secondary label-pill label-inline mr-2 text-dark-50">!Null!</span>',
 			'OPN' => '<span class="label label-light-primary label-pill label-inline mr-2">New</span>',
@@ -68,6 +75,7 @@ class Materi extends Admin_Controller
 	public function save_dir()
 	{
 		$post 			= $this->input->post();
+		$this->_require_menu_action('materi', !empty($post['id']) ? 'update' : 'create');
 
 		if (!isset($post['id'])) {
 			$name 			= $post['name'];
@@ -125,6 +133,7 @@ class Materi extends Admin_Controller
 
 	public function edit_dir($id)
 	{
+		$this->_require_menu_action('materi', 'update');
 		if ($id) {
 			$data = $this->db->get_where('materi', ['id' => $id])->row();
 			echo json_encode(['data' => $data]);
@@ -133,6 +142,7 @@ class Materi extends Admin_Controller
 
 	public function delete_dir()
 	{
+		$this->_require_menu_action('materi', 'delete');
 		$id 		 = $this->input->post('id');
 		$check_child = $this->db->get_where('materi_details', ['materi_id' => $id])->num_rows();
 
@@ -180,6 +190,7 @@ class Materi extends Admin_Controller
 
 	public function edit_sub_dir($id)
 	{
+		$this->_require_menu_action('materi', 'update');
 		if ($id) {
 			$data = $this->db->get_where('materi_details', ['id' => $id])->row();
 			echo json_encode(['data' => $data]);
@@ -189,6 +200,7 @@ class Materi extends Admin_Controller
 	public function save_sub_dir()
 	{
 		$post 			= $this->input->post();
+		$this->_require_menu_action('materi', !empty($post['id']) ? 'update' : 'create');
 
 		if (!isset($post['id'])) {
 			$name 			= $post['name'];
@@ -249,6 +261,7 @@ class Materi extends Admin_Controller
 
 	public function delete_sub_dir()
 	{
+		$this->_require_menu_action('materi', 'delete');
 		$id 		 = $this->input->post('id');
 		$check_child = $this->db->get_where('materi_detail_data', ['materi_detail_id' => $id])->result();
 
@@ -289,6 +302,7 @@ class Materi extends Admin_Controller
 	{
 		$data 					= $this->input->post();
 		$id						= isset($data['id']) ? $data['id'] : '';
+		$this->_require_menu_action('materi', !empty($id) ? 'update' : 'create');
 		$data['company_id']		= $this->company;
 		$nama_file 				= $data['name-file'];
 		$old_file 				= isset($data['old_file']) ? $data['old_file'] : null;
@@ -392,6 +406,7 @@ class Materi extends Admin_Controller
 
 	public function edit_file($id)
 	{
+		$this->_require_menu_action('materi', 'update');
 		$data = [];
 		if ($id) {
 			$data = $this->db->get_where('materi_detail_data', ['id' => $id])->row();
@@ -412,18 +427,70 @@ class Materi extends Admin_Controller
 
 	public function view_file($id)
 	{
+		$this->_require_menu_action('materi', 'read');
 		$data 			= $this->db->get_where('materi_detail_data', ['id' => $id])->row();
 		$this->template->set(
 			[
-				'data' => $data,
+				'data'           => $data,
+				'allow_download' => $this->allow_download,
 			]
 		);
 
 		$this->template->render('view-file');
 	}
 
+	public function download_file($id = null)
+	{
+		if (!$this->_check_download_permission('materi')) {
+			show_error('Anda tidak memiliki hak akses untuk mengunduh dokumen materi ini.', 403, 'Akses Ditolak');
+			return;
+		}
+
+		if (!$id) {
+			show_404();
+			return;
+		}
+
+		$file = $this->db->get_where('materi_detail_data', [
+			'id'         => $id,
+			'status'     => '1',
+			'company_id' => $this->company,
+		])->row();
+
+		if (!$file || empty($file->document)) {
+			show_404();
+			return;
+		}
+
+		$filePath = FCPATH . 'directory/MATERI/' . $file->company_id . '/' . $file->document;
+		if (!is_file($filePath)) {
+			show_404();
+			return;
+		}
+
+		$ext          = pathinfo($file->document, PATHINFO_EXTENSION);
+		$baseName     = preg_replace('/[^A-Za-z0-9_\- ]+/', '_', (string) $file->name);
+		$baseName     = trim($baseName) !== '' ? trim($baseName) : pathinfo($file->document, PATHINFO_FILENAME);
+		$downloadName = $baseName . ($ext ? '.' . $ext : '');
+
+		if (ob_get_level()) {
+			ob_end_clean();
+		}
+
+		header('Content-Description: File Transfer');
+		header('Content-Type: application/octet-stream');
+		header('Content-Disposition: attachment; filename="' . $downloadName . '"');
+		header('Expires: 0');
+		header('Cache-Control: must-revalidate');
+		header('Pragma: public');
+		header('Content-Length: ' . filesize($filePath));
+		readfile($filePath);
+		exit;
+	}
+
 	public function delete_file()
 	{
+		$this->_require_menu_action('materi', 'delete');
 		$id = $this->input->post('id');
 		if ($id) {
 			$this->db->update('materi_detail_data', ['status' => '0'], ['id' => $id]);
@@ -447,11 +514,7 @@ class Materi extends Admin_Controller
 	/* ============================= */
 	public function create()
 	{
-		$permission = $this->db->get_where('group_menus', ['group_id' => $this->group_id, 'company_id' => $this->company])->row();
-		if (!$permission) {
-			redirect('/');
-			return FALSE;
-		}
+		$this->_require_menu_action('materi', 'create');
 
 		$mainFolder = $this->db->get_where('view_directories', ['flag_type' => 'FOLDER', 'active' => 'Y', 'status !=' => 'DEL', 'parent_id' => '0', 'company_id' => $this->company])->result();
 		$Data 		= $this->db->get_where('view_directories', ['flag_type' => 'FOLDER', 'active' => 'Y', 'status !=' => 'DEL'])->result();

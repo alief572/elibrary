@@ -25,7 +25,7 @@ class Menus extends Admin_Controller {
 
     public function index()
     {
-        $this->auth->restrict();
+        $this->_require_menu_action('menus', 'read');
 
         $data = $this->Menus_model->get_menus_data();
 
@@ -37,7 +37,7 @@ class Menus extends Admin_Controller {
     // Create New Menu Form
     public function create()
     {
-        $this->auth->restrict();
+        $this->_require_menu_action('menus', 'create');
 
         $datgroupmenu = $this->Menus_model->pilih_menu_group();
         $parent_id    = $this->Menus_model->pilih_parent();
@@ -51,7 +51,7 @@ class Menus extends Admin_Controller {
     // Edit Menu Form
     public function edit()
     {
-        $this->auth->restrict();
+        $this->_require_menu_action('menus', 'update');
 
         $id = $this->uri->segment(3);
         $data = $this->Menus_model->find_by(array('id' => $id));
@@ -73,9 +73,9 @@ class Menus extends Admin_Controller {
     // Save Data Menus (AJAX)
     public function save_data_Menus()
     {
-        $this->auth->restrict();
-
         $type       = $this->input->post("type");
+        $this->_require_menu_action('menus', ($type == "edit") ? 'update' : 'create');
+
         $id         = $this->input->post("id");
         $title      = trim($this->input->post("title"));
         $link       = trim($this->input->post("link"));
@@ -171,7 +171,7 @@ class Menus extends Admin_Controller {
     // Delete Menu (AJAX)
     public function hapus_Menus()
     {
-        $this->auth->restrict();
+        $this->_require_menu_action('menus', 'delete');
 
         $id = $this->uri->segment(3);
         if (!empty($id)) {

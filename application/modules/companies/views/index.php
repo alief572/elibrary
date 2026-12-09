@@ -2,10 +2,11 @@
 	<div class="d-flex flex-column-fluid">
 		<div class="container">
 			<div class="card card-stretch shadow card-custom">
+				<?php $menu_perm = function_exists('get_menu_permission') ? get_menu_permission('companies') : []; ?>
 				<div class="card-header">
 					<h2 class="mt-5"><i class="<?= $icon; ?> mr-2"></i><?= $title; ?></h2>
 					<div class="mt-4 float-right ">
-						<?php if ($this->session->company->id_perusahaan == '1') : ?>
+						<?php if ($this->session->company->id_perusahaan == '1' && !empty($menu_perm['create'])) : ?>
 							<button type="button" class="btn btn-primary" id="addCompany" title="Add New Company">
 								<i class="fa fa-plus mr-1"></i>Add New Company
 							</button>
@@ -50,8 +51,10 @@
 												<td><?= $dt->inisial; ?></td>
 												<td>
 													<button type="button" class="btn btn-sm btn-icon rounded-circle btn-info view" data-id="<?= $dt->id_perusahaan; ?>" title="View Data"><i class="fa fa-search"></i></button>
-													<button type="button" class="btn btn-sm btn-icon rounded-circle btn-warning edit" data-id="<?= $dt->id_perusahaan; ?>" title="Edit Data"><i class="fa fa-edit"></i></button>
-													<?php if ($this->session->company->id_perusahaan == '1') : ?>
+													<?php if (!empty($menu_perm['update'])) : ?>
+														<button type="button" class="btn btn-sm btn-icon rounded-circle btn-warning edit" data-id="<?= $dt->id_perusahaan; ?>" title="Edit Data"><i class="fa fa-edit"></i></button>
+													<?php endif; ?>
+													<?php if ($this->session->company->id_perusahaan == '1' && !empty($menu_perm['delete'])) : ?>
 														<button type="button" class="btn btn-sm btn-icon rounded-circle btn-danger delete" data-id="<?= $dt->id_perusahaan; ?>" title="View Data"><i class="fa fa-trash"></i></button>
 													<?php endif; ?>
 												</td>

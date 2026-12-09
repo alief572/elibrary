@@ -2,10 +2,13 @@
 	<div class="d-flex flex-column-fluid justify-content-between align-items-top">
 		<div class="container mt-10">
 			<div class="card">
+				<?php $menu_perm = function_exists('get_menu_permission') ? get_menu_permission('groups') : []; ?>
 				<div class="card-header py-3 ">
 					<div class="d-flex justify-content-between">
 						<h1><i class="fa fa-users mr-2 text-dark"></i><?= $title; ?></h1>
-						<a class="btn btn-success" id="create" href="javascript:void(0)" title="Add"><i class="fa fa-plus">&nbsp;</i>Add Group</a>
+						<?php if (!empty($menu_perm['create'])) : ?>
+							<a class="btn btn-success" id="create" href="javascript:void(0)" title="Add"><i class="fa fa-plus">&nbsp;</i>Add Group</a>
+						<?php endif; ?>
 					</div>
 				</div>
 				<!-- /.box-header -->
@@ -33,9 +36,13 @@
 											<?php else : ?>
 												<a class="btn btn-xs btn-icon btn-primary" id="view" data-id="<?= $record->id_group; ?>" title="Access Group"><i class="fa fa-search"></i></a>
 												<?php if ($this->auth->user_id() == '1' || $record->company_id != '') : ?>
-													<a class="btn btn-xs btn-icon btn-info" id="access" href="<?= base_url($this->uri->segment(1) . '/permissions/' . $record->id_group); ?>" data-id="<?= $record->id_group; ?>" title="Access Group"><i class="fa fa-key"></i></a>
-													<a class="btn btn-xs btn-icon btn-warning" id="edit" href="javascript:void(0)" data-id="<?= $record->id_group; ?>" title="Edit"><i class="fa fa-pen"></i></a>
-													<button type="button" class="btn btn-icon btn-danger btn-xs delete" data-id="<?= $record->id_group; ?>" title="Delete"><i class="fa fa-trash"></i></button>
+													<?php if (!empty($menu_perm['update'])) : ?>
+														<a class="btn btn-xs btn-icon btn-info" id="access" href="<?= base_url($this->uri->segment(1) . '/permissions/' . $record->id_group); ?>" data-id="<?= $record->id_group; ?>" title="Access Group"><i class="fa fa-key"></i></a>
+														<a class="btn btn-xs btn-icon btn-warning" id="edit" href="javascript:void(0)" data-id="<?= $record->id_group; ?>" title="Edit"><i class="fa fa-pen"></i></a>
+													<?php endif; ?>
+													<?php if (!empty($menu_perm['delete'])) : ?>
+														<button type="button" class="btn btn-icon btn-danger btn-xs delete" data-id="<?= $record->id_group; ?>" title="Delete"><i class="fa fa-trash"></i></button>
+													<?php endif; ?>
 												<?php endif; ?>
 											<?php endif; ?>
 										</td>

@@ -389,7 +389,10 @@ class Menu_generator
 	{
 		$html = '';
 		$group 		= $this->ci->session->group;
-		$company    = $this->ci->session->company->id_perusahaan;
+		$company    = isset($this->ci->session->company->id_perusahaan) ? $this->ci->session->company->id_perusahaan : null;
+		if (!$group || !$company) {
+			return;
+		}
 		$ArrMenu	= array();
 		// if ($group->role == '1') {
 		// 	// $Query	= "SELECT * FROM menus WHERE `status`='1' ORDER BY parent_id,id ASC";
@@ -539,107 +542,78 @@ class Menu_generator
 		}
 	}
 
-	private function render_menus($Menus, $dept = 0, $disabled = null)
+	private function render_menus($Menus, $dept = 0, $disabled = null, $ArrMenu = null)
 	{
-		$id_group =  $this->ci->uri->segment(3);
-		$company    = $this->ci->session->company->id_perusahaan;
-
-		$group_menus = $this->ci->db->get_where('view_group_menus', ['group_id' => $id_group, 'company_id' => $company, 'status' => '1'])->result_array();
-		foreach ($group_menus as $grp) {
-			$ArrMenu[$grp['menu_id']] = $grp;
+		$id_group = $this->ci->uri->segment(3);
+		$company  = $this->ci->session->company->id_perusahaan;
+		$groupRow = $this->ci->db->get_where('groups', ['id_group' => $id_group])->row();
+		if ($groupRow && !empty($groupRow->company_id)) {
+			$company = $groupRow->company_id;
 		}
 
-		//if first render echo wrapper
-		if ($dept == 0) {
-			echo '<tbody>';
-			// echo '<li class="header">MAIN NAVIGATION</li>';
-		}
-
-		//loop children
-		foreach ($Menus as $key => $value) {
-			$in_array = isset($ArrMenu[$value['id']]) ? $ArrMenu[$value['id']] : '';
-			$path = $value['title'] == '' ? '#' : base_url() .  strtolower($value['title']);
-			echo "<tr class='parent table-light'>
-				<th>
-				<input type='hidden' name='menus[" . $value['parent_id']  . $key . "][id]' value='" . $value['id'] . "'>" . ucwords($value['title']) . "</th>
-				<td class='text-center'>
-					<div class='checkbox-inline d-flex justify-content-center m-auto' >
-						<label class='checkbox checkbox-light-primary d-flex justify-content-center d-inline-block w-100px'>
-							<input " . (($disabled) ? 'disabled' : '') . " class='form-check-input parent parent-read parent-read-" . $value['id'] . "' " . (($in_array && ($in_array['read'] == '1')) ? 'checked' : '') . "  type='checkbox' name='menus[" . $value['parent_id']  . $key . "][read]' data-action='read' data-id='" . $value['id'] . "' value=''>
-							<span></span>
-						</label>
-					</div>
-				</td>
-				<td class='text-center'>
-					<div class='checkbox-inline d-flex justify-content-center m-auto'>
-						<label class='checkbox checkbox-light-primary d-flex justify-content-center d-inline-block w-100px'>
-							<input " . (($disabled) ? 'disabled' : '') . " class='form-check-input parent parent-create parent-create-" . $value['id'] . "' " . (($in_array && ($in_array['create'] == '1')) ? 'checked' : '') . " type='checkbox' name='menus[" . $value['parent_id']  . $key . "][create]' data-action='create' data-id='" . $value['id'] . "' value=''>
-							<span></span>
-						</label>
-					</div>
-				</td>
-				<td class='text-center'>
-					<div class='checkbox-inline d-flex justify-content-center m-auto'>
-						<label class='checkbox checkbox-light-primary d-flex justify-content-center d-inline-block w-100px'>
-							<input " . (($disabled) ? 'disabled' : '') . " class='form-check-input parent parent-update parent-update-" . $value['id'] . "' " . (($in_array && ($in_array['update'] == '1')) ? 'checked' : '') . " type='checkbox' name='menus[" . $value['parent_id']  . $key . "][update]' data-action='update' data-id='" . $value['id'] . "' value=''>
-							<span></span>
-						</label>
-					</div>
-				</td>
-				<td class='text-center'>
-					<div class='checkbox-inline d-flex justify-content-center m-auto'>
-						<label class='checkbox checkbox-light-primary d-flex justify-content-center d-inline-block w-100px'>
-							<input " . (($disabled) ? 'disabled' : '') . " class='form-check-input parent parent-delete parent-delete-" . $value['id'] . "' " . (($in_array && ($in_array['delete'] == '1')) ? 'checked' : '') . " type='checkbox' name='menus[" . $value['parent_id']  . $key . "][delete]' data-action='delete' data-id='" . $value['id'] . "' value=''>
-							<span></span>
-						</label>
-					</div>
-				</td>";
-			// $this->render_menus($value['child'], $dept + 1, $disabled);
-			echo ('</tr>');
-			if (isset($value['child'])) {
-				foreach ($value['child'] as $key => $child) {
-					$in_array_child = isset($ArrMenu[$child['id']]) ? $ArrMenu[$child['id']] : '';
-					// exit;
-					echo "<tr class='children'>
-					<td class='pl-5'><i class='fa fa-minus mr-2'></i>
-					<input type='hidden' name='submenus[" . $child['parent_id'] .  $key . "][id]' value='" . $child['id'] . "'>" . ucwords($child['title']) . "</td>
-					<td class='text-center'>
-						<div class='checkbox-inline d-flex justify-content-center m-auto'>
-							<label class='checkbox checkbox-outline d-flex justify-content-center d-inline-block w-100px'>
-								<input " . (($disabled) ? 'disabled' : '') . " class='form-check-input child child-read child-read-" . $child['parent_id'] . "' " . (($in_array_child && ($in_array_child['read'] == '1')) ? 'checked' : '') . " type='checkbox' name='submenus[" . $child['parent_id'] . $key . "][read]' data-id='" . $child['id'] . "' data-parent='" . $child['parent_id'] . "' data-action='read' value=''>
-								<span></span>
-							</label>
-						</div>
-					</td>
-					<td class='text-center'>
-						<div class='checkbox-inline d-flex justify-content-center m-auto'>
-							<label class='checkbox checkbox-outline d-flex justify-content-center d-inline-block w-100px'>
-								<input " . (($disabled) ? 'disabled' : '') . " class='form-check-input child child-create child-create-" . $child['parent_id'] . "'" . (($in_array_child && ($in_array_child['create'] == '1')) ? 'checked' : '') . "  type='checkbox' name='submenus[" . $child['parent_id'] . $key . "][create]' data-parent='" . $child['parent_id'] . "' data-id='" . $child['id'] . "' data-action='create' value=''>
-								<span></span>
-							</label>
-						</div>
-					</td>
-					<td class='text-center'>
-						<div class='checkbox-inline d-flex justify-content-center m-auto'>
-							<label class='checkbox checkbox-outline d-flex justify-content-center d-inline-block w-100px'>
-								<input " . (($disabled) ? 'disabled' : '') . " class='form-check-input child child-update child-update-" . $child['parent_id'] . "' " . (($in_array_child && ($in_array_child['update'] == '1')) ? 'checked' : '') . " type='checkbox' name='submenus[" . $child['parent_id'] . $key . "][update]' data-parent='" . $child['parent_id'] . "' data-id='" . $child['id'] . "' data-action='update' value=''>
-								<span></span>
-							</label>
-						</div>
-					</td>
-					<td class='text-center'>
-						<div class='checkbox-inline d-flex justify-content-center m-auto'>
-							<label class='checkbox checkbox-outline d-flex justify-content-center d-inline-block w-100px'>
-								<input " . (($disabled) ? 'disabled' : '') . " class='form-check-input child child-delete child-delete-" . $child['parent_id'] . "' " . (($in_array_child && ($in_array_child['delete'] == '1')) ? 'checked' : '') . " type='checkbox' name='submenus[" . $child['parent_id']  . $key . "][delete]' data-parent='" . $child['parent_id'] . "' data-id='" . $child['id'] . "' data-action='delete' value=''>
-								<span></span>
-							</label>
-						</div>
-					</td>";
-					// }
-					echo ('</tr>');
-				}
+		if ($ArrMenu === null) {
+			$ArrMenu = array();
+			$group_menus = $this->ci->db->get_where('view_group_menus', array(
+				'group_id'   => $id_group,
+				'company_id' => $company,
+				'status'     => '1'
+			))->result_array();
+			foreach ($group_menus as $grp) {
+				$ArrMenu[$grp['menu_id']] = $grp;
 			}
 		}
-		if ($dept == 0) echo ('</tbody>');
+
+		if ($dept == 0) {
+			echo '<tbody>';
+		}
+
+		foreach ($Menus as $value) {
+			$permission   = isset($ArrMenu[$value['id']]) ? $ArrMenu[$value['id']] : array();
+			$has_children = isset($value['child']) && count($value['child']) > 0;
+			$field_group  = ($dept == 0) ? 'menus' : 'submenus';
+			$row_class    = ($dept == 0) ? 'parent table-light' : 'children';
+			$indent       = 12 + ($dept * 24);
+			$title        = htmlspecialchars(ucwords($value['title']), ENT_QUOTES, 'UTF-8');
+			$icon         = ($dept > 0) ? "<i class='fa fa-minus mr-2 text-muted'></i>" : '';
+
+			echo "<tr class='" . $row_class . "' data-menu-level='" . $dept . "'>";
+			echo "<td style='padding-left:" . $indent . "px'>";
+			echo "<input type='hidden' name='" . $field_group . "[" . $value['id'] . "][id]' value='" . $value['id'] . "'>";
+			echo $icon . $title . "</td>";
+
+			$actions = array('read', 'create', 'update', 'delete', 'download');
+			foreach ($actions as $action) {
+				$is_checked = isset($permission[$action]) && $permission[$action] == '1';
+				$classes    = array('form-check-input');
+				if ($has_children) {
+					$classes[] = 'parent';
+					$classes[] = 'parent-' . $action;
+					$classes[] = 'parent-' . $action . '-' . $value['id'];
+				}
+				if ($dept > 0) {
+					$classes[] = 'child';
+					$classes[] = 'child-' . $action;
+					$classes[] = 'child-' . $action . '-' . $value['parent_id'];
+				}
+
+				echo "<td class='text-center'>";
+				echo "<div class='checkbox-inline d-flex justify-content-center m-auto'>";
+				echo "<label class='checkbox " . (($dept == 0) ? 'checkbox-light-primary' : 'checkbox-outline') . " d-flex justify-content-center d-inline-block w-100px'>";
+				echo "<input " . (($disabled) ? 'disabled' : '') .
+					" class='" . implode(' ', $classes) . "' " . ($is_checked ? 'checked' : '') .
+					" type='checkbox' name='" . $field_group . "[" . $value['id'] . "][" . $action . "]'" .
+					" data-action='" . $action . "' data-id='" . $value['id'] . "' data-parent='" . $value['parent_id'] . "' value='1'>";
+				echo "<span></span></label></div></td>";
+			}
+			echo '</tr>';
+
+			if ($has_children) {
+				$this->render_menus($value['child'], $dept + 1, $disabled, $ArrMenu);
+			}
+		}
+
+		if ($dept == 0) {
+			echo '</tbody>';
+		}
 	}
 }

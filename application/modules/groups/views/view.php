@@ -10,6 +10,7 @@
         <span><?= $group->ket; ?></span>
     </div>
 </div>
+<div class="table-responsive">
 <table class="table table-hover">
     <thead>
         <tr class="table-light">
@@ -18,8 +19,9 @@
             <th class="text-center" width="120px">Create</th>
             <th class="text-center" width="120px">Update</th>
             <th class="text-center" width="120px">Delete</th>
-            <th class="text-center" width="120px">Full Access</th>
+            <th class="text-center" width="120px">Download</th>
         </tr>
     </thead>
     <?= $this->menu_generator->group_menus('1'); ?>
 </table>
+</div>

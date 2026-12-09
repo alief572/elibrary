@@ -1,3 +1,10 @@
+<?php
+$menu_perm    = isset($menu_perm) ? $menu_perm : get_menu_permission('materi');
+$can_create   = !empty($menu_perm['create']) && (int) $menu_perm['create'] === 1;
+$can_update   = !empty($menu_perm['update']) && (int) $menu_perm['update'] === 1;
+$can_delete   = !empty($menu_perm['delete']) && (int) $menu_perm['delete'] === 1;
+$can_download = isset($allow_download) ? (bool) $allow_download : (!empty($menu_perm['download']) && (int) $menu_perm['download'] === 1);
+?>
 <style type="text/css">
 	#preview-container {
 		margin: 50px auto;
@@ -283,7 +290,9 @@
 				<div class="row">
 					<div class="col-md-3 pr-md-0 mb-3 mb-md-0">
 						<div class="card-header px-3 pt-3 h-50px">
-							<button type="button" class="btn btn-sm btn-primary add-directory"><i class="fa fa-plus"></i> Add Directory</button>
+							<?php if ($can_create) : ?>
+								<button type="button" class="btn btn-sm btn-primary add-directory"><i class="fa fa-plus"></i> Add Directory</button>
+							<?php endif; ?>
 						</div>
 
 						<div class="card-body px-0 py-1 overflow-auto h-auto max-h-250px h-md-500px">
@@ -303,17 +312,23 @@
 																<?= $dt->name; ?>
 															</h4>
 														</a>
-														<div class="dir-tools">
-															<div class="dropdown btn-dropdown">
-																<button class="btn btn-xs p-0 m-0" type="button" id="dropdownMenuButton" data-toggle="dropdown" data-boundary="window" aria-haspopup="true" aria-expanded="false">
-																	<i class="fas fa-chevron-down"></i>
-																</button>
-																<div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuButton">
-																	<a class="dropdown-item edit_dir" data-id="<?= $dt->id; ?>" href="#"><i class="fa fa-pen text-warning mr-1"></i>Edit</a>
-																	<a class="dropdown-item delete_dir" data-id="<?= $dt->id; ?>" href="#"><i class="fa fa-trash text-danger mr-1"></i>Delete</a>
+														<?php if ($can_update || $can_delete) : ?>
+															<div class="dir-tools">
+																<div class="dropdown btn-dropdown">
+																	<button class="btn btn-xs p-0 m-0" type="button" id="dropdownMenuButton" data-toggle="dropdown" data-boundary="window" aria-haspopup="true" aria-expanded="false">
+																		<i class="fas fa-chevron-down"></i>
+																	</button>
+																	<div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuButton">
+																		<?php if ($can_update) : ?>
+																			<a class="dropdown-item edit_dir" data-id="<?= $dt->id; ?>" href="#"><i class="fa fa-pen text-warning mr-1"></i>Edit</a>
+																		<?php endif; ?>
+																		<?php if ($can_delete) : ?>
+																			<a class="dropdown-item delete_dir" data-id="<?= $dt->id; ?>" href="#"><i class="fa fa-trash text-danger mr-1"></i>Delete</a>
+																		<?php endif; ?>
+																	</div>
 																</div>
 															</div>
-														</div>
+														<?php endif; ?>
 													</div>
 												</th>
 											</tr>
@@ -341,7 +356,9 @@
 							<div class="card-body border border-1 border-left py-2 px-1 h-auto min-h-350px h-md-550px overflow-auto">
 								<?php if (!isset($details) || !$details) : ?>
 									<div class="px-3">
-										<button type="button" class="btn mb-2 btn-sm btn-light-success add-sub-directory <?= ($selected) ? '' : 'd-none'; ?>" data-id="<?= $selected; ?>" title="New Sub Directory"><i class="fa fa-plus"></i> New Sub Directory</button>
+										<?php if ($can_create) : ?>
+											<button type="button" class="btn mb-2 btn-sm btn-light-success add-sub-directory <?= ($selected) ? '' : 'd-none'; ?>" data-id="<?= $selected; ?>" title="New Sub Directory"><i class="fa fa-plus"></i> New Sub Directory</button>
+										<?php endif; ?>
 									</div>
 									<div class="d-flex justify-content-center align-items-center py-10">
 										<img src="<?= base_url('assets\images\dashboard\folder-file.gif'); ?>" alt="" width="300px" class="img-responsive text-center opacity-30">
@@ -349,7 +366,9 @@
 								<?php else : ?>
 									<?php if ($details && !$details_data) : ?>
 										<div class="px-3">
-											<button type="button" class="btn mb-2 btn-sm btn-light-success add-sub-directory <?= ($selected) ? '' : 'd-none'; ?>" data-id="<?= $selected; ?>" title="New Sub Directory"><i class="fa fa-plus"></i> New Sub Directory</button>
+											<?php if ($can_create) : ?>
+												<button type="button" class="btn mb-2 btn-sm btn-light-success add-sub-directory <?= ($selected) ? '' : 'd-none'; ?>" data-id="<?= $selected; ?>" title="New Sub Directory"><i class="fa fa-plus"></i> New Sub Directory</button>
+											<?php endif; ?>
 										</div>
 										<div class="table-responsive">
 										<table class="table table-hover datatable" style="margin:0px 0px !important;">
@@ -368,8 +387,12 @@
 														<td class="py-3"><?= ($dtl->modified_at) ?: $dtl->created_at; ?></td>
 														<td class="py-3 text-center">
 															<button type="button" class="btn btn-icon btn-xs btn-info info-sub-folder" data-id="<?= $dtl->id; ?>"><i class="fas fa-question-circle"></i></button>
-															<button type="button" class="btn btn-icon btn-xs btn-warning edit-sub-folder" data-id="<?= $dtl->id; ?>"><i class="fa fa-pencil-alt"></i></button>
-															<button type="button" class="btn btn-icon btn-xs btn-danger delete-sub-folder" data-id="<?= $dtl->id; ?>"><i class="fa fa-trash-alt"></i></button>
+															<?php if ($can_update) : ?>
+																<button type="button" class="btn btn-icon btn-xs btn-warning edit-sub-folder" data-id="<?= $dtl->id; ?>"><i class="fa fa-pencil-alt"></i></button>
+															<?php endif; ?>
+															<?php if ($can_delete) : ?>
+																<button type="button" class="btn btn-icon btn-xs btn-danger delete-sub-folder" data-id="<?= $dtl->id; ?>"><i class="fa fa-trash-alt"></i></button>
+															<?php endif; ?>
 														</td>
 													</tr>
 												<?php endforeach; ?>
@@ -377,211 +400,69 @@
 										</table>
 										</div>
 									<?php else : ?>
+										<?php
+										$materi_categories = [
+											'mat' => ['code' => 'MAT', 'label' => 'Materi'],
+											'pre' => ['code' => 'PRE', 'label' => 'Pre Test & Post Test'],
+											'stu' => ['code' => 'STU', 'label' => 'Studi Kasus, Quiz & Workshop'],
+											'sil' => ['code' => 'SIL', 'label' => 'Silabus'],
+											'vid' => ['code' => 'VID', 'label' => 'Video'],
+											'ref' => ['code' => 'REF', 'label' => 'Reference'],
+										];
+										?>
 										<div class="row h-100">
 											<div class="col-12 col-md-3 mb-3 mb-md-0 border-left-0 border-bottom-0 border-top-0 border">
 												<div class="nav h6 text-dark flex-row flex-md-column nav-pills nav-light-success overflow-auto text-nowrap" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-													<a class="nav-link text-dark active" id="mat-tab" data-toggle="pill" data-target="#mat" type="button" role="tab" aria-controls="mat" aria-selected="true">Materi</a>
-													<a class="nav-link text-dark" id="pre-tab" data-toggle="pill" data-target="#pre" type="button" role="tab" aria-controls="pre" aria-selected="false">Pre Test & Post Test</a>
-													<a class="nav-link text-dark" id="stu-tab" data-toggle="pill" data-target="#stu" type="button" role="tab" aria-controls="stu" aria-selected="false">Studi Kasus, Quiz & Workshop</a>
-													<a class="nav-link text-dark" id="sil-tab" data-toggle="pill" data-target="#sil" type="button" role="tab" aria-controls="sil" aria-selected="false">Silabus</a>
-													<a class="nav-link text-dark" id="vid-tab" data-toggle="pill" data-target="#vid" type="button" role="tab" aria-controls="vid" aria-selected="false">Video</a>
-													<a class="nav-link text-dark" id="ref-tab" data-toggle="pill" data-target="#ref" type="button" role="tab" aria-controls="ref" aria-selected="false">Reference</a>
+													<?php $cat_idx = 0; foreach ($materi_categories as $slug => $catInfo) : $cat_idx++; ?>
+														<a class="nav-link text-dark <?= $cat_idx === 1 ? 'active' : ''; ?>" id="<?= $slug; ?>-tab" data-toggle="pill" data-target="#<?= $slug; ?>" type="button" role="tab" aria-controls="<?= $slug; ?>" aria-selected="<?= $cat_idx === 1 ? 'true' : 'false'; ?>"><?= $catInfo['label']; ?></a>
+													<?php endforeach; ?>
 												</div>
 											</div>
 											<div class="col-12 col-md-9">
 												<div class="tab-content" id="v-pills-tabContent">
-													<div class="tab-pane show active fade" id="mat" role="tabpanel" aria-labelledby="mat-tab">
-														<div class="d-flex justify-content-between align-items-center">
-															<h3 for="" class="fw-bold"><i class="fa fa-list mr-2"></i>Materi</h3>
-															<div class="tools pr-3">
-																<button type="button" class="btn btn-success btn-sm upload-file" data-materi_detail_id="<?= $sub; ?>" data-cat="MAT" title="Upload New File"><i class="fa fa-upload"></i> Upload File</button>
+													<?php $cat_idx = 0; foreach ($materi_categories as $slug => $catInfo) : $cat_idx++; $catCode = $catInfo['code']; ?>
+														<div class="tab-pane <?= $cat_idx === 1 ? 'show active ' : ''; ?>fade" id="<?= $slug; ?>" role="tabpanel" aria-labelledby="<?= $slug; ?>-tab">
+															<div class="d-flex justify-content-between align-items-center">
+																<h3 for="" class="fw-bold"><i class="fa fa-list mr-2"></i><?= $catInfo['label']; ?></h3>
+																<div class="tools pr-3">
+																	<?php if ($can_create) : ?>
+																		<button type="button" class="btn btn-success btn-sm upload-file" data-materi_detail_id="<?= $sub; ?>" data-cat="<?= $catCode; ?>" title="Upload New File"><i class="fa fa-upload"></i> Upload File</button>
+																	<?php endif; ?>
+																</div>
+															</div>
+															<hr class="my-1">
+															<div class="table-responsive">
+															<table class="table py-0 table-sm table-hover datatable">
+																<thead>
+																	<tr>
+																		<th class="py-2">Name</th>
+																		<th class="py-2 text-center" width="<?= $can_download ? '130' : '100'; ?>">Action</th>
+																	</tr>
+																</thead>
+																<tbody>
+																	<?php if (isset($details_data[$catCode])) : foreach ($details_data[$catCode] as $dtDtl) : ?>
+																			<tr>
+																				<td class="cursor-pointer"><i class="fa fa-file-alt mr-2 text-primary"></i><?= $dtDtl->materi_detail_data_name; ?></td>
+																				<td class="text-center text-nowrap">
+																					<button type="button" class="btn btn-xs btn-icon btn-info view-file" data-materi_detail_id="<?= $sub; ?>" data-cat="<?= $catCode; ?>" data-id="<?= $dtDtl->id; ?>" title="View"><i class="fa fa-eye"></i></button>
+																					<?php if ($can_download && !empty($dtDtl->document)) : ?>
+																						<a href="<?= base_url('materi/download_file/' . $dtDtl->id); ?>" class="btn btn-xs btn-icon btn-success" title="Download"><i class="fa fa-download"></i></a>
+																					<?php endif; ?>
+																					<?php if ($can_update) : ?>
+																						<button type="button" class="btn btn-xs btn-icon btn-warning edit-file" data-doc="<?= $dtDtl->document; ?>" data-materi_detail_id="<?= $sub; ?>" data-cat="<?= $catCode; ?>" data-id="<?= $dtDtl->id; ?>" title="Edit"><i class="fa fa-edit"></i></button>
+																					<?php endif; ?>
+																					<?php if ($can_delete) : ?>
+																						<button type="button" class="btn btn-xs btn-icon btn-danger delete-file" data-doc="<?= $dtDtl->document; ?>" data-materi_detail_id="<?= $sub; ?>" data-cat="<?= $catCode; ?>" data-id="<?= $dtDtl->id; ?>" title="Delete"><i class="fa fa-trash"></i></button>
+																					<?php endif; ?>
+																				</td>
+																			</tr>
+																	<?php endforeach;
+																	endif; ?>
+																</tbody>
+															</table>
 															</div>
 														</div>
-														<hr class="my-1">
-														<div class="table-responsive">
-														<table class="table py-0 table-sm table-hover datatable">
-															<thead>
-																<tr>
-																	<th class="py-2">Name</th>
-																	<th class="py-2 text-center" width="100">Action</th>
-																</tr>
-															</thead>
-															<tbody>
-																<?php if (isset($details_data['MAT'])) : foreach ($details_data['MAT'] as $dtDtl) : ?>
-																		<tr>
-																			<td class="cursor-pointer"><i class="fa fa-file-alt mr-2 text-primary"></i><?= $dtDtl->materi_detail_data_name; ?></td>
-																			<td class="text-center">
-																				<button type="button" class="btn btn-xs btn-icon btn-info view-file" data-materi_detail_id="<?= $sub; ?>" data-cat="MAT" data-id="<?= $dtDtl->id; ?>"><i class="fa fa-eye"></i></button>
-																				<button type="button" class="btn btn-xs btn-icon btn-warning edit-file" data-doc="<?= $dtDtl->document; ?>" data-materi_detail_id="<?= $sub; ?>" data-cat="MAT" data-id="<?= $dtDtl->id; ?>"><i class="fa fa-edit"></i></button>
-																				<button type="button" class="btn btn-xs btn-icon btn-danger delete-file" data-doc="<?= $dtDtl->document; ?>" data-materi_detail_id="<?= $sub; ?>" data-cat="MAT" data-id="<?= $dtDtl->id; ?>"><i class="fa fa-trash"></i></button>
-																			</td>
-																		</tr>
-																<?php endforeach;
-																endif; ?>
-															</tbody>
-														</table>
-														</div>
-													</div>
-													<div class="tab-pane fade" id="pre" role="tabpanel" aria-labelledby="pre-tab">
-														<div class="d-flex justify-content-between align-items-center">
-															<h3 for="" class="fw-bold"><i class="fa fa-list mr-2"></i>Pre Test & Post Test</h3>
-															<div class="tools pr-3">
-																<button type="button" class="btn btn-success btn-sm upload-file" data-materi_detail_id="<?= $sub; ?>" data-cat="PRE" title="Upload New File"><i class="fa fa-upload"></i> Upload File</button>
-															</div>
-														</div>
-														<hr class="my-1">
-														<div class="table-responsive">
-														<table class="table py-0 table-sm table-hover datatable">
-															<thead>
-																<tr>
-																	<th class="py-2">Name</th>
-																	<th class="py-2 text-center" width="100">Action</th>
-																</tr>
-															</thead>
-															<tbody>
-																<?php if (isset($details_data['PRE'])) : foreach ($details_data['PRE'] as $dtDtl) : ?>
-																		<tr>
-																			<td class="cursor-pointer"><i class="fa fa-file-alt mr-2 text-primary"></i><?= $dtDtl->materi_detail_data_name; ?></td>
-																			<td class="text-center">
-																				<button type="button" class="btn btn-xs btn-icon btn-info view-file" data-materi_detail_id="<?= $sub; ?>" data-cat="PRE" data-id="<?= $dtDtl->id; ?>"><i class="fa fa-eye"></i></button>
-																				<button type="button" class="btn btn-xs btn-icon btn-warning edit-file" data-doc="<?= $dtDtl->document; ?>" data-materi_detail_id="<?= $sub; ?>" data-cat="PRE" data-id="<?= $dtDtl->id; ?>"><i class="fa fa-edit"></i></button>
-																				<button type="button" class="btn btn-xs btn-icon btn-danger delete-file" data-doc="<?= $dtDtl->document; ?>" data-materi_detail_id="<?= $sub; ?>" data-cat="PRE" data-id="<?= $dtDtl->id; ?>"><i class="fa fa-trash"></i></button>
-																			</td>
-																		</tr>
-																<?php endforeach;
-																endif; ?>
-															</tbody>
-														</table>
-														</div>
-													</div>
-													<div class="tab-pane fade" id="stu" role="tabpanel" aria-labelledby="stu-tab">
-														<div class="d-flex justify-content-between align-items-center">
-															<h3 for="" class="fw-bold"><i class="fa fa-list mr-2"></i>Studi Kasus, Quiz & Workshop</h3>
-															<div class="tools pr-3">
-																<button type="button" class="btn btn-success btn-sm upload-file" data-materi_detail_id="<?= $sub; ?>" data-cat="STU" title="Upload New File"><i class="fa fa-upload"></i> Upload File</button>
-															</div>
-														</div>
-														<hr class="my-1">
-														<div class="table-responsive">
-														<table class="table py-0 table-sm table-hover datatable">
-															<thead>
-																<tr>
-																	<th class="py-2">Name</th>
-																	<th class="py-2 text-center" width="100">Action</th>
-																</tr>
-															</thead>
-															<tbody>
-																<?php if (isset($details_data['STU'])) : foreach ($details_data['STU'] as $dtDtl) : ?>
-																		<tr>
-																			<td class="cursor-pointer"><i class="fa fa-file-alt mr-2 text-primary"></i><?= $dtDtl->materi_detail_data_name; ?></td>
-																			<td class="text-center">
-																				<button type="button" class="btn btn-xs btn-icon btn-info view-file" data-materi_detail_id="<?= $sub; ?>" data-cat="STU" data-id="<?= $dtDtl->id; ?>"><i class="fa fa-eye"></i></button>
-																				<button type="button" class="btn btn-xs btn-icon btn-warning edit-file" data-doc="<?= $dtDtl->document; ?>" data-materi_detail_id="<?= $sub; ?>" data-cat="STU" data-id="<?= $dtDtl->id; ?>"><i class="fa fa-edit"></i></button>
-																				<button type="button" class="btn btn-xs btn-icon btn-danger delete-file" data-doc="<?= $dtDtl->document; ?>" data-materi_detail_id="<?= $sub; ?>" data-cat="STU" data-id="<?= $dtDtl->id; ?>"><i class="fa fa-trash"></i></button>
-																			</td>
-																		</tr>
-																<?php endforeach;
-																endif; ?>
-															</tbody>
-														</table>
-														</div>
-													</div>
-													<div class="tab-pane fade" id="sil" role="tabpanel" aria-labelledby="sil-tab">
-														<div class="d-flex justify-content-between align-items-center">
-															<h3 for="" class="fw-bold"><i class="fa fa-list mr-2"></i>Silabus</h3>
-															<div class="tools pr-3">
-																<button type="button" class="btn btn-success btn-sm upload-file" data-materi_detail_id="<?= $sub; ?>" data-cat="SIL" title="Upload New File"><i class="fa fa-upload"></i> Upload File</button>
-															</div>
-														</div>
-														<hr class="my-1">
-														<div class="table-responsive">
-														<table class="table py-0 table-sm table-hover datatable">
-															<thead>
-																<tr>
-																	<th class="py-2">Name</th>
-																	<th class="py-2 text-center" width="100">Action</th>
-																</tr>
-															</thead>
-															<tbody>
-																<?php if (isset($details_data['SIL'])) : foreach ($details_data['SIL'] as $dtDtl) : ?>
-																		<tr>
-																			<td class="cursor-pointer"><i class="fa fa-file-alt mr-2 text-primary"></i><?= $dtDtl->materi_detail_data_name; ?></td>
-																			<td class="text-center">
-																				<button type="button" class="btn btn-xs btn-icon btn-info view-file" data-materi_detail_id="<?= $sub; ?>" data-cat="SIL" data-id="<?= $dtDtl->id; ?>"><i class="fa fa-eye"></i></button>
-																				<button type="button" class="btn btn-xs btn-icon btn-warning edit-file" data-doc="<?= $dtDtl->document; ?>" data-materi_detail_id="<?= $sub; ?>" data-cat="SIL" data-id="<?= $dtDtl->id; ?>"><i class="fa fa-edit"></i></button>
-																				<button type="button" class="btn btn-xs btn-icon btn-danger delete-file" data-doc="<?= $dtDtl->document; ?>" data-materi_detail_id="<?= $sub; ?>" data-cat="SIL" data-id="<?= $dtDtl->id; ?>"><i class="fa fa-trash"></i></button>
-																			</td>
-																		</tr>
-																<?php endforeach;
-																endif; ?>
-															</tbody>
-														</table>
-														</div>
-													</div>
-													<div class="tab-pane fade" id="vid" role="tabpanel" aria-labelledby="vid-tab">
-														<div class="d-flex justify-content-between align-items-center">
-															<h3 for="" class="fw-bold"><i class="fa fa-list mr-2"></i>Video</h3>
-															<div class="tools pr-3">
-																<button type="button" class="btn btn-success btn-sm upload-file" data-materi_detail_id="<?= $sub; ?>" data-cat="VID" title="Upload New File"><i class="fa fa-upload"></i> Upload File</button>
-															</div>
-														</div>
-														<hr class="my-1">
-														<div class="table-responsive">
-														<table class="table py-0 table-sm table-hover datatable">
-															<thead>
-																<tr>
-																	<th class="py-2">Name</th>
-																	<th class="py-2 text-center" width="100">Action</th>
-																</tr>
-															</thead>
-															<tbody>
-																<?php if (isset($details_data['VID'])) : foreach ($details_data['VID'] as $dtDtl) : ?>
-																		<tr>
-																			<td class="cursor-pointer"><i class="fa fa-file-alt mr-2 text-primary"></i><?= $dtDtl->materi_detail_data_name; ?></td>
-																			<td class="text-center">
-																				<button type="button" class="btn btn-xs btn-icon btn-info view-file" data-materi_detail_id="<?= $sub; ?>" data-cat="VID" data-id="<?= $dtDtl->id; ?>"><i class="fa fa-eye"></i></button>
-																				<button type="button" class="btn btn-xs btn-icon btn-warning edit-file" data-doc="<?= $dtDtl->document; ?>" data-materi_detail_id="<?= $sub; ?>" data-cat="VID" data-id="<?= $dtDtl->id; ?>"><i class="fa fa-edit"></i></button>
-																				<button type="button" class="btn btn-xs btn-icon btn-danger delete-file" data-doc="<?= $dtDtl->document; ?>" data-materi_detail_id="<?= $sub; ?>" data-cat="VID" data-id="<?= $dtDtl->id; ?>"><i class="fa fa-trash"></i></button>
-																			</td>
-																		</tr>
-																<?php endforeach;
-																endif; ?>
-															</tbody>
-														</table>
-														</div>
-													</div>
-													<div class="tab-pane fade" id="ref" role="tabpanel" aria-labelledby="ref-tab">
-														<div class="d-flex justify-content-between align-items-center">
-															<h3 for="" class="fw-bold"><i class="fa fa-list mr-2"></i>Reference</h3>
-															<div class="tools pr-3">
-																<button type="button" class="btn btn-success btn-sm upload-file" data-materi_detail_id="<?= $sub; ?>" data-cat="REF" title="Upload New File"><i class="fa fa-upload"></i> Upload File</button>
-															</div>
-														</div>
-														<hr class="mb-0">
-														<div class="table-responsive">
-														<table class="table py-0 table-sm table-hover datatable">
-															<thead>
-																<tr>
-																	<th class="py-2">Name</th>
-																	<th class="py-2 text-center" width="100">Action</th>
-																</tr>
-															</thead>
-															<tbody>
-																<?php if (isset($details_data['REF'])) : foreach ($details_data['REF'] as $dtDtl) : ?>
-																		<tr>
-																			<td class="cursor-pointer"><i class="fa fa-file-alt mr-2 text-primary"></i><?= $dtDtl->materi_detail_data_name; ?></td>
-																			<td class="text-center">
-																				<button type="button" class="btn btn-xs btn-icon btn-info view-file" data-materi_detail_id="<?= $sub; ?>" data-cat="REF" data-id="<?= $dtDtl->id; ?>"><i class="fa fa-eye"></i></button>
-																				<button type="button" class="btn btn-xs btn-icon btn-warning edit-file" data-doc="<?= $dtDtl->document; ?>" data-materi_detail_id="<?= $sub; ?>" data-cat="REF" data-id="<?= $dtDtl->id; ?>"><i class="fa fa-edit"></i></button>
-																				<button type="button" class="btn btn-xs btn-icon btn-danger delete-file" data-doc="<?= $dtDtl->document; ?>" data-materi_detail_id="<?= $sub; ?>" data-cat="REF" data-id="<?= $dtDtl->id; ?>"><i class="fa fa-trash"></i></button>
-																			</td>
-																		</tr>
-																<?php endforeach;
-																endif; ?>
-															</tbody>
-														</table>
-														</div>
-													</div>
+													<?php endforeach; ?>
 												</div>
 											</div>
 										</div>

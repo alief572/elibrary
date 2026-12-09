@@ -419,9 +419,10 @@ class Documents_list extends Admin_Controller
 			}
 
 			$this->template->set([
-				'materi' 		=> $materi,
-				'category' 		=> $category,
-				'ArrDtlData' 	=> $ArrDtlData,
+				'materi' 		 => $materi,
+				'category' 		 => $category,
+				'ArrDtlData' 	 => $ArrDtlData,
+				'allow_download' => $this->_check_download_permission('materi'),
 			]);
 
 			$this->template->render('materi/list');
@@ -454,11 +455,56 @@ class Documents_list extends Admin_Controller
 		$extension 		= end($array);
 
 		$this->template->set([
-			'file' 		=> $file,
-			'ext' 		=> $extension,
-			'company' 	=> $this->company,
+			'file' 		     => $file,
+			'ext' 		     => $extension,
+			'company' 	     => $this->company,
+			'allow_download' => $this->_check_download_permission('materi'),
 		]);
 		$this->template->render('materi/show');
+	}
+
+	public function download_materi($id = null)
+	{
+		if (!$this->_check_download_permission('materi')) {
+			show_error('Anda tidak memiliki hak akses untuk mengunduh dokumen materi ini.', 403, 'Akses Ditolak');
+			return;
+		}
+
+		if (!$id) {
+			show_404();
+			return;
+		}
+
+		$file = $this->List->getMateriFile($id);
+		if (!$file || (isset($file->status) && $file->status !== '1') || (isset($file->company_id) && $file->company_id != $this->company) || empty($file->document)) {
+			show_404();
+			return;
+		}
+
+		$filePath = FCPATH . 'directory/MATERI/' . $file->company_id . '/' . $file->document;
+		if (!is_file($filePath)) {
+			show_404();
+			return;
+		}
+
+		$ext          = pathinfo($file->document, PATHINFO_EXTENSION);
+		$baseName     = preg_replace('/[^A-Za-z0-9_\- ]+/', '_', (string) $file->name);
+		$baseName     = trim($baseName) !== '' ? trim($baseName) : pathinfo($file->document, PATHINFO_FILENAME);
+		$downloadName = $baseName . ($ext ? '.' . $ext : '');
+
+		if (ob_get_level()) {
+			ob_end_clean();
+		}
+
+		header('Content-Description: File Transfer');
+		header('Content-Type: application/octet-stream');
+		header('Content-Disposition: attachment; filename="' . $downloadName . '"');
+		header('Expires: 0');
+		header('Cache-Control: must-revalidate');
+		header('Pragma: public');
+		header('Content-Length: ' . filesize($filePath));
+		readfile($filePath);
+		exit;
 	}
 
 

@@ -2,7 +2,9 @@
 $has_document = !empty($data->document);
 $has_external_link = !empty($data->url_link);
 $has_video = !empty($data->video_link);
+$can_download = !empty($allow_download);
 $active_tab = $has_document ? 'document' : ($has_external_link ? 'external' : ($has_video ? 'video' : ''));
+$pdf_fragment = $can_download ? '#toolbar=1&navpanes=0&scrollbar=1&view=FitH' : '#toolbar=0&navpanes=0&scrollbar=1&view=FitH';
 ?>
 <style>
 	.materi-viewer-content,
@@ -107,13 +109,33 @@ $active_tab = $has_document ? 'document' : ($has_external_link ? 'external' : ($
 		font-size: 12px;
 	}
 
+	.materi-viewer-download {
+		position: absolute;
+		z-index: 1055;
+		top: 10px;
+		right: 62px;
+		height: 40px;
+		display: inline-flex;
+		align-items: center;
+		padding: 0 14px;
+		border-radius: 20px;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, .24);
+		font-weight: 600;
+	}
+
 	.materi-empty-state {
 		height: 100%;
 		color: #fff;
 	}
 </style>
 
-<div class="materi-viewer-content">
+<div class="materi-viewer-content" <?= !$can_download ? 'oncontextmenu="return false;"' : ''; ?>>
+	<?php if ($can_download && $has_document) : ?>
+		<a href="<?= base_url('materi/download_file/' . $data->id); ?>" class="materi-viewer-download btn btn-success btn-sm" title="Download Dokumen">
+			<i class="fa fa-download mr-2"></i>Download
+		</a>
+	<?php endif; ?>
+
 	<?php if ($has_document || $has_external_link || $has_video) : ?>
 		<div class="materi-tabs-drawer" id="materiTabsDrawer">
 			<ul class="nav nav-tabs" id="materi-view-tabs" role="tablist">
@@ -134,7 +156,7 @@ $active_tab = $has_document ? 'document' : ($has_external_link ? 'external' : ($
 	<div class="tab-content">
 		<?php if ($has_document) : ?>
 			<div class="tab-pane <?= $active_tab === 'document' ? 'active show' : ''; ?>" id="view-document" role="tabpanel" aria-labelledby="view-document-tab">
-				<iframe class="materi-viewer-frame" src="<?= base_url('directory/MATERI/' . rawurlencode($data->company_id) . '/' . rawurlencode($data->document)); ?>#toolbar=0&navpanes=0&scrollbar=1&view=FitH" title="<?= html_escape($data->name); ?>" allowfullscreen></iframe>
+				<iframe class="materi-viewer-frame" src="<?= base_url('directory/MATERI/' . rawurlencode($data->company_id) . '/' . rawurlencode($data->document)) . $pdf_fragment; ?>" title="<?= html_escape($data->name); ?>" allowfullscreen></iframe>
 			</div>
 		<?php endif; ?>
 		<?php if ($has_external_link) : ?>

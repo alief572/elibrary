@@ -37,12 +37,14 @@ class Groups extends Admin_Controller
     //Create New Customer
     public function create()
     {
+        $this->_require_menu_action('groups', 'create');
         $this->template->render('add');
     }
 
     public function save()
     {
         $data = $this->input->post();
+        $this->_require_menu_action('groups', (isset($data['id_group']) && $data['id_group']) ? 'update' : 'create');
         $this->db->trans_begin();
 
         if (isset($data)) {
@@ -80,11 +82,12 @@ class Groups extends Admin_Controller
 
     public function save_permission()
     {
+        $this->_require_menu_action('groups', 'update');
         $data = $this->input->post();
 
         $this->db->trans_begin();
         if (isset($data['menus'])) {
-            $company_id = ($data['company_id']) ?: $this->company;
+            $company_id = !empty($data['company_id']) ? $data['company_id'] : $this->company;
             $group_id = $data['group_id'];
 
             foreach ($data['menus'] as $menus) {
@@ -96,6 +99,7 @@ class Groups extends Admin_Controller
                 $menus['create']        = isset($menus['create']) ? '1' : '0';
                 $menus['update']        = isset($menus['update']) ? '1' : '0';
                 $menus['delete']        = isset($menus['delete']) ? '1' : '0';
+                $menus['download']      = isset($menus['download']) ? '1' : '0';
 
                 if ($check > 0) {
                     $this->db->update('group_menus', $menus, ['menu_id' =>  $menu_id, 'company_id' => $company_id, 'group_id' => $group_id]);
@@ -106,22 +110,25 @@ class Groups extends Admin_Controller
                 }
             }
 
-            foreach ($data['submenus'] as $submenus) {
-                $submenus_id = $submenus['id'];
-                unset($submenus['id']);
-                $check = $this->db->get_where('group_menus', ['menu_id' => $submenus_id, 'company_id' => $company_id, 'group_id' => $group_id])->num_rows();
+            if (isset($data['submenus']) && is_array($data['submenus'])) {
+                foreach ($data['submenus'] as $submenus) {
+                    $submenus_id = $submenus['id'];
+                    unset($submenus['id']);
+                    $check = $this->db->get_where('group_menus', ['menu_id' => $submenus_id, 'company_id' => $company_id, 'group_id' => $group_id])->num_rows();
 
-                $submenus['menu_id'] = $submenus_id;
-                $submenus['read'] = isset($submenus['read']) ? '1' : '0';
-                $submenus['create'] = isset($submenus['create']) ? '1' : '0';
-                $submenus['update'] = isset($submenus['update']) ? '1' : '0';
-                $submenus['delete'] = isset($submenus['delete']) ? '1' : '0';
-                if ($check > 0) {
-                    $this->db->update('group_menus', $submenus, ['menu_id' => $submenus_id, 'company_id' => $company_id, 'group_id' => $group_id]);
-                } else {
-                    $submenus['company_id']    = $company_id;
-                    $submenus['group_id']      = $group_id;
-                    $this->db->insert('group_menus', $submenus);
+                    $submenus['menu_id']  = $submenus_id;
+                    $submenus['read']     = isset($submenus['read']) ? '1' : '0';
+                    $submenus['create']   = isset($submenus['create']) ? '1' : '0';
+                    $submenus['update']   = isset($submenus['update']) ? '1' : '0';
+                    $submenus['delete']   = isset($submenus['delete']) ? '1' : '0';
+                    $submenus['download'] = isset($submenus['download']) ? '1' : '0';
+                    if ($check > 0) {
+                        $this->db->update('group_menus', $submenus, ['menu_id' => $submenus_id, 'company_id' => $company_id, 'group_id' => $group_id]);
+                    } else {
+                        $submenus['company_id']    = $company_id;
+                        $submenus['group_id']      = $group_id;
+                        $this->db->insert('group_menus', $submenus);
+                    }
                 }
             }
 
@@ -152,6 +159,7 @@ class Groups extends Admin_Controller
 
     public function update($data)
     {
+        $this->_require_menu_action('groups', 'update');
         if ($data) {
             $this->db->trans_begin();
             $id = $data['id'];
@@ -182,6 +190,7 @@ class Groups extends Admin_Controller
     //Edit Cabang
     public function edit($id)
     {
+        $this->_require_menu_action('groups', 'update');
         if ($id) {
             $data = $this->db->get_where('groups', ['id_group' => $id])->row();
             $this->template->set('data', $data);
@@ -194,7 +203,7 @@ class Groups extends Admin_Controller
 
     public function permissions($id)
     {
-
+        $this->_require_menu_action('groups', 'update');
         $group   = $this->db->get_where('groups', ['id_group' => $id])->row();
         $this->template->set('group', $group);
         $this->template->render('permission');
@@ -202,6 +211,7 @@ class Groups extends Admin_Controller
 
     public function view($id)
     {
+        $this->_require_menu_action('groups', 'read');
         $group   = $this->db->get_where('groups', ['id_group' => $id])->row();
         // $menus = $this->db->order_by('menu_id', 'ASC')->get_where('view_group_menus', ['parent_id' => '0'])->result();
         // $submenus = $this->db->order_by('parent_id', 'ASC')->get_where('view_group_menus', ['parent_id !=' => '0'])->result();
@@ -218,6 +228,7 @@ class Groups extends Admin_Controller
 
     function delete()
     {
+        $this->_require_menu_action('groups', 'delete');
         $id = $this->input->post('id');
         if ($id) {
             $this->db->trans_begin();

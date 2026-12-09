@@ -1,8 +1,9 @@
 <?php
-    $ENABLE_ADD     = true;
-    $ENABLE_MANAGE  = true;
-    $ENABLE_VIEW    = true;
-    $ENABLE_DELETE  = true;
+    $menu_perm      = function_exists('get_menu_permission') ? get_menu_permission('menus') : [];
+    $ENABLE_ADD     = !empty($menu_perm['create']);
+    $ENABLE_MANAGE  = !empty($menu_perm['update']);
+    $ENABLE_VIEW    = !empty($menu_perm['read']);
+    $ENABLE_DELETE  = !empty($menu_perm['delete']);
 ?>
 
 <div id='alert_edit' class="alert alert-success alert-dismissable" style="padding: 15px; display: none;"></div>

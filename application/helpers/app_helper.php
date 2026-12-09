@@ -89,36 +89,106 @@ function has_permission($permission_name = '')
 
 function has_permission_v2($id_menu)
 {
+    $perm = get_menu_permission($id_menu);
+    return json_encode($perm);
+}
+
+/**
+ * Resolve group_menus permissions for a given menu ID or menu link.
+ * Supports admin bypass (user_id=1 / group_id=1) and company-scoped group_menus.
+ *
+ * @param int|string|null $menu_key Menu ID or menu link (e.g. 'materi', 'menus')
+ * @return array{read:int,create:int,update:int,delete:int,approve:int,download:int}
+ */
+function get_menu_permission($menu_key = null)
+{
     $ci = &get_instance();
+    $default = [
+        'read'     => 0,
+        'create'   => 0,
+        'update'   => 0,
+        'delete'   => 0,
+        'approve'  => 0,
+        'download' => 0,
+    ];
 
-    $get_user_group = $ci->db->get_where('user_groups', array('user_id' => $ci->auth->user_id()))->row();
+    $company_id = (isset($ci->session->company) && is_object($ci->session->company))
+        ? $ci->session->company->id_perusahaan
+        : null;
 
-    $get_menus_access = $ci->db->get_where('group_menus', array('group_id' => $get_user_group->id_group, 'menu_id' => $id_menu))->row();
+    $group_id = (isset($ci->session->group) && is_object($ci->session->group))
+        ? $ci->session->group->id_group
+        : null;
 
-    $read = (!empty($get_menus_access)) ? $get_menus_access->read : 0;
-    $create = (!empty($get_menus_access)) ? $get_menus_access->create : 0;
-    $update = (!empty($get_menus_access)) ? $get_menus_access->update : 0;
-    $delete = (!empty($get_menus_access)) ? $get_menus_access->delete : 0;
-    $approve = (!empty($get_menus_access)) ? $get_menus_access->approve : 0;
-    $download = (!empty($get_menus_access)) ? $get_menus_access->download : 0;
-
-    if ($ci->auth->user_id() == '1') {
-        $read = 1;
-        $create = 1;
-        $update = 1;
-        $delete = 1;
-        $approve = 1;
-        $download = 1;
+    if (!$group_id && $ci->auth->user_id()) {
+        $ug_where = ['user_id' => $ci->auth->user_id()];
+        if ($company_id) {
+            $ug_where['company_id'] = $company_id;
+        }
+        $get_user_group = $ci->db->order_by('default', 'DESC')->get_where('user_groups', $ug_where)->row();
+        if ($get_user_group) {
+            $group_id = $get_user_group->id_group;
+        }
     }
 
-    return json_encode([
-        'read' => $read,
-        'create' => $create,
-        'update' => $update,
-        'delete' => $delete,
-        'approve' => $approve,
-        'download' => $download
-    ]);
+    if ($ci->auth->is_admin() || $ci->auth->user_id() == '1' || (string) $group_id === '1') {
+        return [
+            'read'     => 1,
+            'create'   => 1,
+            'update'   => 1,
+            'delete'   => 1,
+            'approve'  => 1,
+            'download' => 1,
+        ];
+    }
+
+    if (!$group_id || empty($menu_key)) {
+        return $default;
+    }
+
+    $ci->db->select('group_menus.*')
+        ->from('group_menus')
+        ->join('menus', 'group_menus.menu_id = menus.id')
+        ->where('group_menus.group_id', $group_id)
+        ->where('menus.status', 1);
+
+    if ($company_id) {
+        $ci->db->where('group_menus.company_id', $company_id);
+    }
+
+    if (is_numeric($menu_key)) {
+        $ci->db->where('group_menus.menu_id', (int) $menu_key);
+    } else {
+        $normalized = strtolower(trim((string) $menu_key, '/'));
+        $ci->db->where('LOWER(TRIM(BOTH "/" FROM menus.link)) =', $normalized);
+    }
+
+    $rows = $ci->db->get()->result();
+    if (!$rows) {
+        return $default;
+    }
+
+    foreach ($rows as $row) {
+        foreach ($default as $key => $val) {
+            if (isset($row->$key) && (string) $row->$key === '1') {
+                $default[$key] = 1;
+            }
+        }
+    }
+
+    return $default;
+}
+
+/**
+ * Check if current user/group has download permission for a menu.
+ *
+ * @param int|string $menu_key
+ * @return bool
+ */
+function can_download_menu($menu_key)
+{
+    $perm = get_menu_permission($menu_key);
+    return !empty($perm['download']) && (int) $perm['download'] === 1;
 }
 
 /**

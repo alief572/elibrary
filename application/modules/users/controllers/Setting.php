@@ -135,6 +135,7 @@ class Setting extends Admin_Controller
     }
     public function create()
     {
+        $this->_require_menu_action('users/setting', 'create');
         $levels = [];
         if ($this->auth->user_id() == '1') {
             $levels = $this->db->get_where('groups', ['active' => 'Y', 'company_id' => null])->result();
@@ -157,11 +158,13 @@ class Setting extends Admin_Controller
 
     public function save()
     {
+        $this->_require_menu_action('users/setting', $this->input->post('id_user') ? 'update' : 'create');
         $this->save_user();
     }
 
     public function edit($id = 0)
     {
+        $this->_require_menu_action('users/setting', 'update');
         $data           = $this->db->get_where('view_users', ['id_user' => $id])->row();
         $user_group     = $this->db->get_where('user_groups', ['user_id' => $id])->row();
         $companies      = $this->db->get_where('companies')->result();
@@ -183,7 +186,7 @@ class Setting extends Admin_Controller
 
     public function permission($id = 0)
     {
-        $this->auth->restrict($this->managePermission);
+        $this->_require_menu_action('users/setting', 'update');
         if ($id == 0 || is_numeric($id) == FALSE || $id == 1) {
             $this->template->set_message(lang('users_invalid_id'), 'error');
             redirect('users/setting');

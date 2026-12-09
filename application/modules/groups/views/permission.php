@@ -22,18 +22,21 @@
                                 <span><?= $group->ket; ?></span>
                             </div>
                         </div>
-                        <table class="table table-hover">
-                            <thead>
-                                <tr class="table-light">
-                                    <th>Menus</th>
-                                    <th class="text-center" width="120px">Read</th>
-                                    <th class="text-center" width="120px">Create</th>
-                                    <th class="text-center" width="120px">Update</th>
-                                    <th class="text-center" width="120px">Delete</th>
-                                </tr>
-                            </thead>
-                            <?= $this->menu_generator->group_menus(); ?>
-                        </table>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr class="table-light">
+                                        <th>Menus</th>
+                                        <th class="text-center" width="120px">Read</th>
+                                        <th class="text-center" width="120px">Create</th>
+                                        <th class="text-center" width="120px">Update</th>
+                                        <th class="text-center" width="120px">Delete</th>
+                                        <th class="text-center" width="120px">Download</th>
+                                    </tr>
+                                </thead>
+                                <?= $this->menu_generator->group_menus(); ?>
+                            </table>
+                        </div>
                     </div>
                     <div class="d-flex justify-content-between align-items-center card-footer">
                         <a href="<?= base_url($this->uri->segment(1)); ?>" class="btn btn-danger"><i class="fa fa-reply"></i>Back</a>
@@ -52,25 +55,25 @@
             const action = $(this).data('action')
             const check = $(this).is(':checked')
             const id = $(this).data('id')
-            if (check) {
-                $('.child-' + action + '-' + id).prop('checked', true).val('1').change()
-            } else {
-                $('.child-' + action + '-' + id).prop('checked', false).val('0')
-            }
+            $('.child-' + action + '-' + id)
+                .prop('checked', check)
+                .val(check ? '1' : '0')
+                .trigger('change')
         })
 
         $(document).on('change', '.child', function() {
             const action = $(this).data('action')
-            const parent = $(this).data('parent')
-            const check = $('.child-' + action + '-' + parent).is(':checked')
-            count = 0
-            $('.child-' + action + '-' + parent).each(function() {
-                count += Number($(this).is(':checked'))
-            })
-            if (count > 0) {
-                $('.parent-' + action + '-' + parent).prop('checked', true).val('1')
-            } else {
-                $('.parent-' + action + '-' + parent).prop('checked', false).val('0')
+            let parent = $(this).data('parent')
+
+            while (parent && Number(parent) !== 0) {
+                let count = 0
+                $('.child-' + action + '-' + parent).each(function() {
+                    count += Number($(this).is(':checked'))
+                })
+
+                const parentCheckbox = $('.parent-' + action + '-' + parent)
+                parentCheckbox.prop('checked', count > 0).val(count > 0 ? '1' : '0')
+                parent = parentCheckbox.data('parent')
             }
         })
 
@@ -100,13 +103,13 @@
                                     title: "Success!",
                                     text: data.msg,
                                     icon: "success",
-                                    timer: 3000,
+                                    timer: 1500,
                                     showCancelButton: false,
                                     showConfirmButton: false,
                                     allowOutsideClick: false
+                                }).then(() => {
+                                    location.reload();
                                 });
-                                $('#upload').modal('hide')
-                                $('#data-file').load(siteurl + active_controller + 'load_file/' + parent_id)
                             } else {
                                 if (data.status == 0) {
                                     Swal.fire({

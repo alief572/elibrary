@@ -37,11 +37,13 @@ class Companies extends Admin_Controller
     //Create New Customer
     public function add()
     {
+        $this->_require_menu_action('companies', 'create');
         $this->template->render('add');
     }
 
     public function save()
     {
+        $this->_require_menu_action('companies', $this->input->post('id_perusahaan') ? 'update' : 'create');
         try {
             $post       = $this->input->post();
             $data       = $post;
@@ -119,6 +121,7 @@ class Companies extends Admin_Controller
     //Edit Perusahaan
     public function edit($id = null)
     {
+        $this->_require_menu_action('companies', 'update');
         $data = $this->db->get_where('companies', ['id_perusahaan' => $id])->row();
         $branch = $this->db->get_where('company_branch', ['company_id' => $id])->result();
         $this->template->render('edit', ['data' => $data, 'branch' => $branch]);
@@ -126,6 +129,7 @@ class Companies extends Admin_Controller
 
     public function view($id = null)
     {
+        $this->_require_menu_action('companies', 'read');
         $data = $this->db->get_where('companies', ['id_perusahaan' => $id])->row();
         $branch = $this->db->get_where('company_branch', ['company_id' => $id])->result();
         $this->template->render('view', ['data' => $data, 'branch' => $branch]);
@@ -140,7 +144,7 @@ class Companies extends Admin_Controller
 
     function hapus_perusahaan()
     {
-        $this->auth->restrict($this->deletePermission);
+        $this->_require_menu_action('companies', 'delete');
         $id = $this->uri->segment(3);
 
         if ($id != '') {

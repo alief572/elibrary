@@ -1,9 +1,12 @@
 <div class="container mt-10">
 	<div class="card">
 		<div class="card-header py-3">
+			<?php $menu_perm = function_exists('get_menu_permission') ? get_menu_permission('users/setting') : []; ?>
 			<div class="d-flex justify-content-between align-items-center">
 				<h3 for=""><i class="fa fa-users mr-2"></i>Users</h3>
-				<a href="<?= site_url('users/setting/create') ?>" class="shadow-sm shadow-primary btn btn-success" title="Add New User"><i class="fa fa-plus"></i>Add New User</a>
+				<?php if (!empty($menu_perm['create'])) : ?>
+					<a href="<?= site_url('users/setting/create') ?>" class="shadow-sm shadow-primary btn btn-success" title="Add New User"><i class="fa fa-plus"></i>Add New User</a>
+				<?php endif; ?>
 			</div>
 		</div>
 		<!-- /.box-header -->
@@ -57,8 +60,12 @@
 										<td><?= ($record->flag_access_confidential == '1') ? "<label class='label label-inline label-success'>Yes</label>" : "<label class='label label-inline label-secondary'>No</label>" ?></td>
 										<td class="text-center">
 											<?php if ($record->id_user != '1') : ?>
-												<a class="btn btn-xs btn-icon btn-warning" href="<?= site_url('users/setting/edit/' . $record->id_user); ?>" data-toggle="tooltip" data-placement="left" title="Edit User"><i class="fa fa-pen"></i></a>
-												<a class="btn btn-xs btn-icon btn-danger" data-toggle="tooltip" data-placement="right" title="Delete User"><i class="fa fa-trash"></i></a>
+												<?php if (!empty($menu_perm['update'])) : ?>
+													<a class="btn btn-xs btn-icon btn-warning" href="<?= site_url('users/setting/edit/' . $record->id_user); ?>" data-toggle="tooltip" data-placement="left" title="Edit User"><i class="fa fa-pen"></i></a>
+												<?php endif; ?>
+												<?php if (!empty($menu_perm['delete'])) : ?>
+													<a class="btn btn-xs btn-icon btn-danger" data-toggle="tooltip" data-placement="right" title="Delete User"><i class="fa fa-trash"></i></a>
+												<?php endif; ?>
 											<?php endif; ?>
 										</td>
 									</tr>
@@ -102,8 +109,12 @@
 										<td><?= ($record->status == 'ACT') ? "<label class='label label-inline label-primary'>Active</label>" : "<label class='label label-danger label-inline'>Non Active</label>" ?></td>
 										<td><?= ($record->flag_access_confidential == '1') ? "<label class='label label-inline label-success'>Yes</label>" : "<label class='label label-inline label-secondary'>No</label>" ?></td>
 										<td class="text-center">
-											<a class="btn btn-xs btn-icon btn-warning" href="<?= site_url('users/setting/edit/' . $record->id_user); ?>" data-toggle="tooltip" data-placement="left" title="Edit User"><i class="fa fa-pen"></i></a>
-											<a class="btn btn-xs btn-icon btn-danger" data-toggle="tooltip" data-placement="right" title="Delete User"><i class="fa fa-trash"></i></a>
+											<?php if (!empty($menu_perm['update'])) : ?>
+												<a class="btn btn-xs btn-icon btn-warning" href="<?= site_url('users/setting/edit/' . $record->id_user); ?>" data-toggle="tooltip" data-placement="left" title="Edit User"><i class="fa fa-pen"></i></a>
+											<?php endif; ?>
+											<?php if (!empty($menu_perm['delete'])) : ?>
+												<a class="btn btn-xs btn-icon btn-danger" data-toggle="tooltip" data-placement="right" title="Delete User"><i class="fa fa-trash"></i></a>
+											<?php endif; ?>
 										</td>
 									</tr>
 								<?php endforeach; ?>
