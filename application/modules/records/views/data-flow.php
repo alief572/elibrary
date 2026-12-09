@@ -7,8 +7,8 @@
 			<td style="vertical-align:middle;" class="text-center"><?= $dtl->pic; ?></td>
 			<td><?= $dtl->description; ?></td>
 			<td style="vertical-align: middle;">
-				<?php $relDocs = json_decode($dtl->relate_doc); ?>
-				<?php $relIK = json_decode($dtl->relate_ik_doc); ?>
+				<?php $relDocs = json_decode($dtl->relate_doc ?? ''); ?>
+				<?php $relIK = json_decode($dtl->relate_ik_doc ?? ''); ?>
 				<?php if (is_array($relDocs)) : ?>
 					<?php foreach ($relDocs as $relDoc) { ?>
 						<?php if (isset($ArrForms[$relDoc])) : ?>

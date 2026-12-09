@@ -220,7 +220,7 @@
               <td class="text-center"><?= $dtl->pic; ?></td>
               <td><?= $dtl->description; ?></td>
               <td class="">
-                <?php $relDocs = json_decode($dtl->relate_doc); ?>
+                <?php $relDocs = json_decode($dtl->relate_doc ?? ''); ?>
                 <?php if (is_array($relDocs)) : ?>
                   <ul>
                     <?php foreach ($relDocs as $relDoc) { ?>
@@ -228,7 +228,7 @@
                     <?php } ?>
                   </ul>
 
-                  <?php $relIk = json_decode($dtl->relate_ik_doc); ?>
+                  <?php $relIk = json_decode($dtl->relate_ik_doc ?? ''); ?>
                   <?php if (is_array($relIk)) : ?>
                     <ul>
                       <?php foreach ($relIk as $ik) { ?>

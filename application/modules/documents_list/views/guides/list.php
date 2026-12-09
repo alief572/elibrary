@@ -81,10 +81,10 @@
                                                         <?= $list->group_name; ?>
                                                     </td>
                                                     <td style="vertical-align: top;" class="text-dark">
-                                                        <?php if ($list->range_measure) foreach (json_decode($list->range_measure) as $rm) echo "<p class='mb-2'>$rm</p>"; ?>
+                                                        <?php if ($list->range_measure) foreach (json_decode($list->range_measure ?? '') as $rm) echo "<p class='mb-2'>$rm</p>"; ?>
                                                     </td>
                                                     <td style="vertical-align: top;" class="text-dark">
-                                                        <?php if ($list->methode) foreach (json_decode($list->methode) as $mth) echo "<span class='badge badge-success'>$methode[$mth]</span> "; ?>
+                                                        <?php if ($list->methode) foreach (json_decode($list->methode ?? '') as $mth) echo "<span class='badge badge-success'>$methode[$mth]</span> "; ?>
                                                     </td>
                                                     <td style="vertical-align: top;" class="text-dark">
                                                         <?= $list->publish_date; ?>

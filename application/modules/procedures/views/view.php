@@ -335,7 +335,7 @@ if (!isset($file) && isset($data)) {
 																<td class="font-weight-bold small"><?= $dtl->pic; ?></td>
 																<td class="small"><?= $dtl->description; ?></td>
 																<td>
-																	<?php $relDocs = json_decode($dtl->relate_doc); ?>
+																	<?php $relDocs = json_decode($dtl->relate_doc ?? ''); ?>
 																	<?php if (is_array($relDocs)) : ?>
 																		<?php foreach ($relDocs as $relDoc) { ?>
 																			<?php if (isset($ArrForms[$relDoc])) : ?>
@@ -346,7 +346,7 @@ if (!isset($file) && isset($data)) {
 																		<?php } ?>
 																	<?php endif; ?>
 
-																	<?php $relIk = json_decode($dtl->relate_ik_doc); ?>
+																	<?php $relIk = json_decode($dtl->relate_ik_doc ?? ''); ?>
 																	<?php if (is_array($relIk)) : ?>
 																		<?php foreach ($relIk as $ik) { ?>
 																			<?php if (isset($ArrGuides[$ik])) : ?>

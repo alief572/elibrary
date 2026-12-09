@@ -7,7 +7,7 @@
   <label for="" class="h6 font-weight-bold">Pasal <span class="text-danger">*</span></label>
   <select name="pasal_id[]" data-allow-clear="true" multiple="multiple" data-placeholder="Select Pasal" class="form-select required select2">
 
-    <?php $dataPasal = json_decode($data->pasal_id); ?>
+    <?php $dataPasal = json_decode($data->pasal_id ?? ''); ?>
     <?php if ($pasals) foreach ($pasals as $k => $v) : ?>
       <option value="<?= $v->id; ?>" <?= (in_array($v->id, $dataPasal)) ? 'selected' : ''; ?>><?= $v->chapter; ?></option>
     <?php endforeach; ?>

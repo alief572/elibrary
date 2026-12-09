@@ -17,7 +17,7 @@
 			<label for="" class="col-md-4 h6 font-weight-bold">Auditor</label>
 			<div class="col-md-8 h6">:
 				<?php if ($users) foreach ($users as $a) : ?>
-					<?= ($audit && $audit->auditor) ? (in_array($a->id_user, json_decode($audit->auditor)) ? $a->full_name . "," : '') : ''; ?>
+					<?= ($audit && $audit->auditor) ? (in_array($a->id_user, json_decode($audit->auditor ?? '') ?: []) ? $a->full_name . "," : '') : ''; ?>
 				<?php endforeach; ?>
 			</div>
 		</div>
@@ -25,7 +25,7 @@
 			<label for="" class="col-md-4 h6 font-weight-bold">Auditee</label>
 			<div class="col-md-8 h6">:
 				<?php if ($users) foreach ($users as $a) : ?>
-					<?= ($audit && $audit->auditee) ? (in_array($a->id_user, json_decode($audit->auditee)) ? $a->full_name . "," : '') : ''; ?>
+					<?= ($audit && $audit->auditee) ? (in_array($a->id_user, json_decode($audit->auditee ?? '') ?: []) ? $a->full_name . "," : '') : ''; ?>
 				<?php endforeach; ?>
 			</div>
 		</div>

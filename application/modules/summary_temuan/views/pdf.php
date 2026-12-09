@@ -114,7 +114,7 @@
                 <td><?= isset($tm->iso_id) && isset($std_map[$tm->iso_id]) ? htmlspecialchars($std_map[$tm->iso_id]) : '-'; ?></td>
                 <td><?php
                     if (!empty($tm->pasal_id)) {
-                        $pasal_ids = json_decode($tm->pasal_id, true);
+                        $pasal_ids = json_decode($tm->pasal_id ?? '', true);
                         if (!is_array($pasal_ids)) $pasal_ids = [$tm->pasal_id];
                         foreach ($pasal_ids as $pid) {
                             $pasal = $this->db->get_where('requirement_details', ['id' => $pid])->row();

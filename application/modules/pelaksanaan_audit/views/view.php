@@ -137,7 +137,7 @@
 											</td>
 											<td><?php if ($tm->iso_id) : $iso = $this->db->get_where('requirements', ['id' => $tm->iso_id])->row(); echo $iso ? htmlspecialchars($iso->name) : '-'; endif; ?></td>
 											<td><?php if ($tm->pasal_id) :
-												$pasal_ids = json_decode($tm->pasal_id, true);
+												$pasal_ids = json_decode($tm->pasal_id ?? '', true);
 												if (!is_array($pasal_ids)) $pasal_ids = [$tm->pasal_id];
 												foreach ($pasal_ids as $pid) {
 													$pasal = $this->db->get_where('requirement_details', ['id' => $pid])->row();

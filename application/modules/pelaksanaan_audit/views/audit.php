@@ -288,7 +288,7 @@
 												<td>
 													<select name="temuan[<?= $k; ?>][pasal_id][]" id="pasal_tm_<?= $k; ?>" class="form-control select2 pasal-select" data-placeholder="9.2.2 Program Audit" multiple>
 														<?php if ($tm->pasal_id) :
-															$pasal_ids = json_decode($tm->pasal_id, true);
+															$pasal_ids = json_decode($tm->pasal_id ?? '', true);
 															if (!is_array($pasal_ids)) $pasal_ids = [$tm->pasal_id];
 															foreach ($pasal_ids as $pid) :
 																$pasal_row = $this->db->get_where('requirement_details', ['id' => $pid])->row();

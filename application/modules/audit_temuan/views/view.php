@@ -46,7 +46,7 @@
            <td><?= $k; ?></td>
            <td class="text-left">
              <?php if ($v->pasal_name) : ?>
-               <li><?= implode("</li><li>", json_decode($v->pasal_name)); ?></li>
+               <li><?= implode("</li><li>", json_decode($v->pasal_name ?? '') ?: []); ?></li>
              <?php endif; ?>
            </td>
            <td class="text-left"><?= $v->description; ?></td>

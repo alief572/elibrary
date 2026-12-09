@@ -514,9 +514,9 @@ class Guides extends Admin_Controller
 			$ArrUncert = [];
 			$ArrUncert = [];
 
-			$ArrSubTools = (json_decode($data->sub_tools));
-			$ArrRange = (json_decode($data->range_measure));
-			$ArrUncert = (json_decode($data->uncertainty));
+			$ArrSubTools = (json_decode($data->sub_tools ?? ''));
+			$ArrRange = (json_decode($data->range_measure ?? ''));
+			$ArrUncert = (json_decode($data->uncertainty ?? ''));
 
 			$this->template->set([
 				'data' 				=> $data,
@@ -573,10 +573,10 @@ class Guides extends Admin_Controller
 		foreach ($standards as $std) {
 			$ArrStd[$std->id] = $std->alias;
 		}
-		$ArrRange = (json_decode($data->range_measure));
-		$ArrUncert = (json_decode($data->uncertainty));
+		$ArrRange = (json_decode($data->range_measure ?? ''));
+		$ArrUncert = (json_decode($data->uncertainty ?? ''));
 		$ArrCombine = array_combine($ArrRange, $ArrUncert);
-		$ArrSubTools = (json_decode($data->sub_tools));
+		$ArrSubTools = (json_decode($data->sub_tools ?? ''));
 
 		$DocIK 			= $this->db->get_where('guide_documents', ['guide_detail_data_id' => $id, 'file_type' => '1', 'status' => '1'])->result();
 			$DocCMC 		= $this->db->get_where('guide_documents', ['guide_detail_data_id' => $id, 'file_type' => '2', 'status' => '1'])->result();

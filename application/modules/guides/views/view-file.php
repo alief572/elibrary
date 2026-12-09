@@ -21,7 +21,7 @@
 					<tr>
 						<td width="">Metode</td>
 						<td width="">:</td>
-						<td width=""><?php if ($data->methode) foreach (json_decode($data->methode) as $mth) echo "<span class='badge badge-success'>$methode[$mth]</span> "; ?></td>
+						<td width=""><?php if ($data->methode) foreach ((json_decode($data->methode ?? '') ?: []) as $mth) echo "<span class='badge badge-success'>$methode[$mth]</span> "; ?></td>
 					</tr>
 					<tr>
 						<td>Referensi</td>
@@ -29,7 +29,7 @@
 						<td>
 							<?php if ($data->reference) : ?>
 								<ul style="list-style-type: none;" class="px-0">
-									<?php foreach (json_decode($data->reference) as $ref) : ?>
+									<?php foreach ((json_decode($data->reference ?? '') ?: []) as $ref) : ?>
 										<li><?= (isset($ArrStd[$ref])) ? $ArrStd[$ref] : ''; ?></li>
 									<?php endforeach; ?>
 								</ul>

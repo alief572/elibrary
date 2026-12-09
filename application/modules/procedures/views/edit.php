@@ -346,7 +346,7 @@
 																	<td style="vertical-align:middle;" class="text-center"><?= $dtl->pic; ?></td>
 																	<td style="white-space:pre-line;"><?= $dtl->description; ?></td>
 																	<td style="vertical-align: middle;">
-																		<?php $relDocs = json_decode($dtl->relate_doc); ?>
+																		<?php $relDocs = json_decode($dtl->relate_doc ?? ''); ?>
 																		<?php if (is_array($relDocs)) : ?>
 																			<?php foreach ($relDocs as $relDoc) { ?>
 																				<?php if (isset($ArrForms[$relDoc])) : ?>
@@ -354,7 +354,7 @@
 																				<?php endif; ?>
 																			<?php } ?>
 																		<?php endif; ?>
-																		<?php $relIk = json_decode($dtl->relate_ik_doc); ?>
+																		<?php $relIk = json_decode($dtl->relate_ik_doc ?? ''); ?>
 																		<?php if (is_array($relIk)) : ?>
 																			<?php foreach ($relIk as $ik) { ?>
 																				<?php if (isset($ArrGuides[$ik])) : ?>

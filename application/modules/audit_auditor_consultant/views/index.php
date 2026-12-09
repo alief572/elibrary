@@ -32,7 +32,7 @@
 											<td>
 												<?php
 												$arr = [];
-												if ($v->position) foreach (json_decode($v->position) as $pos) {
+												if ($v->position) foreach (json_decode($v->position ?? '') as $pos) {
 													$arr[] = $position[$pos];
 												}
 												echo implode(', ', $arr);

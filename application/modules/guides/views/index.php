@@ -240,7 +240,7 @@
 															<td style="vertical-align: top;">
 																<?php if ($dtDtl->sub_tools) : ?>
 																	<ul style="list-style-type: none ;" class="px-0">
-																		<?php foreach (json_decode($dtDtl->sub_tools) as $st) : ?>
+																		<?php foreach ((json_decode($dtDtl->sub_tools ?? '') ?: []) as $st) : ?>
 																			<li class="px-0"><?= ($st) ?: '&nbsp;'; ?></li>
 																		<?php endforeach; ?>
 																	</ul>
@@ -248,21 +248,21 @@
 															</td>
 															<td style="vertical-align: top;">
 																<ul style="list-style-type:none  ;" class="px-0">
-																	<?php foreach (json_decode($dtDtl->range_measure) as $range) : ?>
+																	<?php foreach ((json_decode($dtDtl->range_measure ?? '') ?: []) as $range) : ?>
 																		<li class="px-0"><?= $range; ?></li>
 																	<?php endforeach; ?>
 																</ul>
 															</td>
 															<td style="vertical-align: top;">
 																<ul style="list-style-type:none ;" class="px-0">
-																	<?php if (isset($dtDtl->uncertainty)) foreach (json_decode($dtDtl->uncertainty) as $uc) : ?>
+																	<?php if (isset($dtDtl->uncertainty)) foreach ((json_decode($dtDtl->uncertainty ?? '') ?: []) as $uc) : ?>
 																		<li class="px-0"><?= $uc; ?></li>
 																	<?php endforeach; ?>
 																</ul>
 															</td>
 															<td style="vertical-align: top;">
 																<ul style="list-style-type: none;" class="px-0">
-																	<?php foreach (json_decode($dtDtl->reference) as $ref) : ?>
+																	<?php foreach ((json_decode($dtDtl->reference ?? '') ?: []) as $ref) : ?>
 																		<li class="px-0"><?= $ArrRef[$ref]; ?></li>
 																	<?php endforeach; ?>
 																</ul>

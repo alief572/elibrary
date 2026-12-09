@@ -247,14 +247,14 @@
                         <td class="text-center"><?= $dtl->pic; ?></td>
                         <td><?= $dtl->description; ?></td>
                         <td class="">
-                          <?php $relDocs = json_decode($dtl->relate_doc); ?>
+                          <?php $relDocs = json_decode($dtl->relate_doc ?? ''); ?>
                           <?php if (is_array($relDocs)) : ?>
                             <?php foreach ($relDocs as $relDoc) { ?>
                               <span class="badge btn <?= ($ArrForms[$relDoc]->status == 'DEL') ? 'btn-light' : 'bg-success btn-success'; ?>  view-form mb-1" data-id="<?= $relDoc; ?>"><?= $ArrForms[$relDoc]->name; ?> <?= ($ArrForms[$relDoc]->status == 'DEL') ? '<i class="fa fa-exclamation-circle text-danger" title="File has been deleted!"></i>' : ''; ?></span>
                             <?php } ?>
                           <?php endif; ?>
 
-                          <?php $relIk = json_decode($dtl->relate_ik_doc); ?>
+                          <?php $relIk = json_decode($dtl->relate_ik_doc ?? ''); ?>
                           <?php if (is_array($relIk)) : ?>
                             <?php foreach ($relIk as $ik) { ?>
                               <span class="badge btn <?= ($ArrGuides[$ik]->status == 'DEL') ? 'btn-light' : 'bg-danger btn-danger'; ?> view-guide mb-1" data-id="<?= $ik; ?>"><?= $ArrGuides[$ik]->name; ?> <?= ($ArrGuides[$ik]->status == 'DEL') ? '<i class="fa fa-exclamation-circle text-danger"  title="File has been deleted!"></i>' : ''; ?></span>

@@ -53,8 +53,8 @@
 									<label class="col-4 col-form-label">Metode <span class="text-danger">*</span></label>
 									<div class="col-8">
 										<select name="methode[]" id="methode" class="form-control select2" multiple data-placeholder="Choose an options" data-allow-clear="true">
-											<option value="INS" <?= (in_array('INS', json_decode($data->methode))) ? 'selected' : ''; ?>>Insitu</option>
-											<option value="LAB" <?= (in_array('LAB', json_decode($data->methode))) ? 'selected' : ''; ?>>Inlab</option>
+											<option value="INS" <?= (in_array('INS', json_decode($data->methode ?? '') ?: [])) ? 'selected' : ''; ?>>Insitu</option>
+											<option value="LAB" <?= (in_array('LAB', json_decode($data->methode ?? '') ?: [])) ? 'selected' : ''; ?>>Inlab</option>
 										</select>
 									</div>
 								</div>
@@ -63,7 +63,7 @@
 									<div class="col-8">
 										<select name="reference[]" id="reference" class="form-control select2" multiple data-placeholder="Choose an options" data-allow-clear="true">
 											<?php if ($references) foreach ($references as $ref) : ?>
-												<option value="<?= $ref->id; ?>" <?= (in_array($ref->id, json_decode($data->reference))) ? 'selected' : ''; ?>><?= $ref->alias; ?></option>
+												<option value="<?= $ref->id; ?>" <?= (in_array($ref->id, json_decode($data->reference ?? '') ?: [])) ? 'selected' : ''; ?>><?= $ref->alias; ?></option>
 											<?php endforeach; ?>
 										</select>
 									</div>

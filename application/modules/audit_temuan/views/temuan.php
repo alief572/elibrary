@@ -61,7 +61,7 @@
 											<td class="text-left">
 												<?php if ($v->pasal_name) : ?>
 													<ul class="pl-2">
-														<li><?= implode("</li><li>", json_decode($v->pasal_name)); ?></li>
+														<li><?= implode("</li><li>", json_decode($v->pasal_name ?? '') ?: []); ?></li>
 													</ul>
 												<?php endif; ?>
 											</td>
